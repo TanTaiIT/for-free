@@ -12,19 +12,18 @@ import {
   IconButton,
   Stack,
 } from '@mui/material'
-import { Phone, Support, Chat, Diamond, Dashboard, CalendarToday } from '@mui/icons-material'
+import { Phone, Support, Chat, Diamond, Dashboard } from '@mui/icons-material'
 
 export default function Home() {
   return (
     <Box sx={{ p: 3, backgroundColor: '#e8e9ed', minHeight: '100vh' }}>
       {/* Top Row */}
-      <Grid container spacing={2} sx={{ mb: 2 }}>
+      <Grid container spacing={2} sx={{ mb: 2, display: 'flex', flexDirection: 'row', gap: 2 }}>
         {/* AHASOFT Section */}
-        <Grid item xs={12} md={4}>
+        <Grid sx={{ width: '30%', background: '#fff', borderLeft: '4px solid #f9a825' }}>
           <Card
             sx={{
-              borderLeft: '4px solid #f9a825',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              boxShadow: 'none',
             }}
           >
             <CardContent>
@@ -120,7 +119,7 @@ export default function Home() {
         </Grid>
 
         {/* AHASOFT NOTICE Section */}
-        <Grid item xs={12} md={4}>
+        <Grid sx={{ width: '30%' }}>
           <Card
             sx={{
               borderLeft: '4px solid #66bb6a',
@@ -179,7 +178,7 @@ export default function Home() {
         </Grid>
 
         {/* SYSTEM BANNER Section */}
-        <Grid item xs={12} md={4}>
+        <Grid sx={{ width: '30%' }}>
           <Card
             sx={{
               borderLeft: '4px solid #42a5f5',
@@ -225,9 +224,9 @@ export default function Home() {
       </Grid>
 
       {/* Bottom Row */}
-      <Grid container spacing={2}>
+      <Grid container spacing={2} sx={{ alignItems: 'stretch', display: 'flex' }}>
         {/* HEADQUARTERS NOTICE Section */}
-        <Grid item xs={12} md={4}>
+        <Grid sx={{ width: '30%', alignSelf: 'stretch' }}>
           <Card
             sx={{
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
@@ -272,7 +271,7 @@ export default function Home() {
         </Grid>
 
         {/* BRANCH BOARD Section */}
-        <Grid item xs={12} md={4}>
+        <Grid sx={{ width: '30%', alignSelf: 'stretch' }}>
           <Card
             sx={{
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
@@ -317,7 +316,7 @@ export default function Home() {
         </Grid>
 
         {/* BOOKING TODAY Section */}
-        <Grid item xs={12} md={4}>
+        <Grid sx={{ width: '30%', alignSelf: 'stretch' }}>
           <Card
             sx={{
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',

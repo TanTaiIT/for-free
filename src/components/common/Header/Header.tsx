@@ -195,26 +195,6 @@ export default function Header() {
             </Menu>
 
             {/* Menu Icon */}
-            <IconButton
-              sx={{
-                border: '2px solid #ddd',
-                borderRadius: '8px',
-                width: '48px',
-                height: '48px',
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}
-              >
-                <Box sx={{ width: '20px', height: '2px', backgroundColor: '#333' }} />
-                <Box sx={{ width: '20px', height: '2px', backgroundColor: '#333' }} />
-                <Box sx={{ width: '20px', height: '2px', backgroundColor: '#333' }} />
-              </Box>
-            </IconButton>
           </Box>
         </Toolbar>
       </AppBar>

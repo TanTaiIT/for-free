@@ -1,9 +1,16 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
+import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import { BASE_URL } from '@/config/env.config'
 import type { apiResponseType } from '@/types/ApiResponse'
+import { mapResponseData, simpleSessionStorage } from '@/utils/common'
+import type { ILoginResponse } from '@/types/auth.type'
 const DEFAULT_HEADERS = {
   'Content-Type': 'application/json',
   Accept: 'application/json',
+}
+
+const currentUser = () => {
+  const currentUser = simpleSessionStorage('currentInfo').get() as ILoginResponse
+  return currentUser
 }
 class HTTP {
   private instance: AxiosInstance
@@ -12,8 +19,18 @@ class HTTP {
     this.type = type
     this.instance = axios.create({
       baseURL: BASE_URL,
-      headers: DEFAULT_HEADERS,
       timeout: 10000,
+      headers: {
+        ...DEFAULT_HEADERS,
+      },
+    })
+
+    this.instance.interceptors.request.use((config) => {
+      const user = currentUser()
+      if (user?.userAuthInfo?.authToken) {
+        config.headers.Authorization = `Bearer ${user.userAuthInfo.authToken}`
+      }
+      return config
     })
 
     this.instance.interceptors.response.use(
@@ -24,10 +41,10 @@ class HTTP {
           throw error
         }
 
-        return response
+        return mapResponseData(response)
       },
       (error) => {
-        return Promise.reject(error)
+        throw error.message
       },
     )
   }

@@ -1,7 +1,13 @@
 import { aggrHttp } from '@/http/http'
+import type { apiResponseType } from '@/types/ApiResponse'
+import type { ILoginResponse } from '@/types/auth.type'
 export const authApi = {
-  login: (payload: { userId: string; password: string; solutionId: number }) => {
-    return aggrHttp.post('auth/Login/Subscriber?culture=en-US&ui-culture=en-US', payload)
+  login: async (payload: {
+    userId: string
+    password: string
+    solutionId: number
+  }): Promise<apiResponseType<ILoginResponse>> => {
+    return await aggrHttp.post('auth/Login/Subscriber?culture=en-US&ui-culture=en-US', payload)
   },
 }
 

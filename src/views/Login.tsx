@@ -21,12 +21,17 @@ import { authApi } from '@/service/auth.service'
 import type * as yup from 'yup'
 import { useAppStore } from '@/store/useAppStore'
 import { useNavigate } from 'react-router-dom'
+import { useAuthStore } from '@/store/useAuth'
+import { useAlertStore } from '@/store/alert'
+// import useDialogMessage from '@/hooks/useDialogMessage'
 
 type LoginFormData = yup.InferType<typeof loginSchema>
 
 export default function Login() {
   //Store
   const { startLoading } = useAppStore()
+  const { setLoginInfo } = useAuthStore()
+  const { showDialog } = useAlertStore()
   const navigate = useNavigate()
 
   // State
@@ -48,14 +53,16 @@ export default function Login() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       startLoading(true)
-      await authApi.login({
+      const response = await authApi.login({
         userId: data.userId,
         password: data.password,
         solutionId: import.meta.env.VITE_SOLUTION,
       })
+
+      setLoginInfo(response.result)
       navigate('/')
     } catch (error) {
-      console.error('Login error:', error)
+      showDialog(error)
     } finally {
       startLoading(false)
     }

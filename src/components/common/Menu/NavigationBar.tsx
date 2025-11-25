@@ -1,23 +1,18 @@
 import { Box, Button, Typography } from '@mui/material'
 import { Receipt } from '@mui/icons-material'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-
-interface MenuItem {
-  label: string
-  icon?: React.ReactNode
-  color?: string
-}
-
-interface MenuColumn {
-  title: string
-  items: MenuItem[]
-  iconColor: string
-}
+import { MENU } from '@/constant/menu'
+import clsx from 'clsx'
 
 export default function NavigationBar() {
   const [activeMenu, setActiveMenu] = useState<string>('SALES')
   const [isShowMenu, setIsShowMenu] = useState(false)
+  const [menuPos, setMenuPos] = useState({
+    top: 0,
+    left: 0,
+  })
+  const menuRef = useRef(null)
 
   // Hooks
   useEffect(() => {
@@ -25,9 +20,15 @@ export default function NavigationBar() {
   }, [])
 
   // Methods
-  const handleClickMenu = (type: string) => {
+  const handleClickMenu = (event: React.MouseEvent<HTMLButtonElement>, type: string) => {
     setIsShowMenu(true)
     setActiveMenu(type)
+
+    console.log('position', event.currentTarget.getBoundingClientRect())
+    setMenuPos({
+      left: event.currentTarget.getBoundingClientRect().left,
+      top: event.currentTarget.getBoundingClientRect().top,
+    })
   }
 
   const handleToggleMenu = (e: MouseEvent) => {
@@ -35,39 +36,13 @@ export default function NavigationBar() {
       setIsShowMenu(false)
     }
   }
-  const topMenuItems = [
-    'SALES',
-    'CLIENTS',
-    'STAFF',
-    'INVENTORY',
-    'EXPENDITURE',
-    'REPORT',
-    'SETUP',
-    'SUPPORT',
-    'HELP',
-  ]
 
-  const salesMenuColumns: MenuColumn[] = [
-    {
-      title: 'SALES REPORT',
-      iconColor: '#f9a825',
-      items: [{ label: 'Overall Sales' }, { label: 'Sales By Staff' }, { label: 'Sales By Item' }],
-    },
-    {
-      title: 'SALES HISTORY',
-      iconColor: '#ec407a',
-      items: [
-        { label: 'Sales History' },
-        { label: 'Outstanding' },
-        { label: 'Sales Transfer History' },
-      ],
-    },
-    {
-      title: 'EDIT AND DELETE HISTORY',
-      iconColor: '#4dd0e1',
-      items: [{ label: 'Edit and Delete History' }],
-    },
-  ]
+  const menuItems = useMemo(() => {
+    return MENU[activeMenu as keyof typeof MENU].children.map((child) => ({
+      label: child.label,
+      children: child.children,
+    }))
+  }, [activeMenu])
 
   return (
     <Box>
@@ -83,23 +58,26 @@ export default function NavigationBar() {
         }}
         className="head-menu"
       >
-        {topMenuItems.map((item) => (
+        {Object.keys(MENU).map((item: string) => (
           <Button
             key={item}
-            onClick={() => handleClickMenu(item)}
+            onMouseEnter={(event) => handleClickMenu(event, item)}
             sx={{
               color: 'white',
               fontWeight: activeMenu === item ? 600 : 400,
               fontSize: '13px',
-              padding: '12px 20px',
+              padding: '12px 40px',
               borderRadius: 0,
               textTransform: 'none',
+              position: 'relative',
               borderBottom: activeMenu === item ? '3px solid #4dd0e1' : 'none',
               '&:hover': {
                 backgroundColor: 'rgba(255,255,255,0.1)',
               },
             }}
-            className="menu-item"
+            className={clsx('menu-item', {
+              active: activeMenu === item,
+            })}
           >
             {item}
           </Button>
@@ -110,9 +88,7 @@ export default function NavigationBar() {
       <AnimatePresence>
         {isShowMenu && (
           <motion.div
-            initial={{ opacity: 0, y: -30 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -30 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
           >
             <Box
@@ -124,11 +100,12 @@ export default function NavigationBar() {
                 gap: 4,
                 zIndex: 100,
                 position: 'absolute',
+                left: menuPos.left,
               }}
             >
               {/* Menu Columns */}
-              {salesMenuColumns.map((column, index) => (
-                <Box key={index} sx={{ flex: 1 }} className="menu-item">
+              {menuItems.map((column, index) => (
+                <Box key={index} sx={{ flex: 1 }} className="menu-item" ref={menuRef}>
                   {/* Column Title */}
                   <Typography
                     sx={{
@@ -141,12 +118,12 @@ export default function NavigationBar() {
                       letterSpacing: '0.5px',
                     }}
                   >
-                    {column.title}
+                    {column.label}
                   </Typography>
 
                   {/* Menu Items */}
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    {column.items.map((item, itemIndex) => (
+                    {column.children.map((item, itemIndex) => (
                       <Button
                         key={itemIndex}
                         sx={{
@@ -169,7 +146,7 @@ export default function NavigationBar() {
                             width: 40,
                             height: 40,
                             borderRadius: '50%',
-                            backgroundColor: column.iconColor,
+                            // backgroundColor: column.iconColor,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',

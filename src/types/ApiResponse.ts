@@ -1,5 +1,11 @@
 export type apiResponseType<T> = {
   result: T
   isOK: boolean
-  errorMessages?: string[]
+  errorMessages?: errorMessage[]
+}
+
+export interface errorMessage {
+  errorValue: string
+  errorMessage: string
+  errrorCode: string
 }
